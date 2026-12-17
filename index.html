@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>実際に触れるWebアプリ・PWA・LP制作デモ集</title>
+  <meta name="description" content="維持費なしの買い切り構成で動くスマホWebアプリ（PWA）・診断アプリ・スマホ最適化LPの体験デモ集です。" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #4ade80;
+      --gold: #fde047;
+      --red: #f87171;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(circle at 85% 5%, rgba(56,189,248,0.18), transparent 40%),
+        radial-gradient(circle at 10% 90%, rgba(129,140,248,0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100dvh;
+      padding-bottom: 64px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
+    header.hero {
+      background: linear-gradient(145deg, rgba(30,41,59,0.92), rgba(15,23,42,0.95));
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(56,189,248,0.18);
+      border: 1px solid rgba(56,189,248,0.5);
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; font-weight: 900; line-height: 1.3; }
+    .hero p { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: rgba(11,17,32,0.88);
+      backdrop-filter: blur(10px);
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: rgba(30,41,59,0.7);
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.25;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border-color: rgba(125,211,252,0.6);
+      box-shadow: 0 6px 18px rgba(37,99,235,0.35);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 17px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { font-size: 14.5px; font-weight: 800; color: #7dd3fc; margin: 12px 0 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi {
+      background: rgba(30,41,59,0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi .k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi .v { font-size: 18px; font-weight: 900; margin-top: 2px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    input, select, textarea {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 11px; padding: 10px 14px;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #052e16; }
+    .btn-ghost { background: rgba(30,41,59,0.9); color: #e2e8f0; border: 1px solid var(--card-border); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .task-item {
+      background: rgba(30,41,59,0.68);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(56,189,248,0.16); color: #7dd3fc;
+    }
+    .pill-tag.done { background: rgba(74,222,128,0.16); color: #86efac; }
+    .pill-tag.warn { background: rgba(250,204,21,0.16); color: #fde047; }
+    .check-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .step-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #0f172a; border: 1px solid var(--card-border);
+      border-radius: 8px; padding: 5px 9px; font-size: 12px; cursor: pointer;
+    }
+    .step-chip.checked { border-color: rgba(74,222,128,0.65); color: #86efac; text-decoration: line-through; }
+    .invoice-box {
+      background: #ffffff; color: #0f172a; border-radius: 12px; padding: 18px;
+      margin-top: 10px; font-size: 13px;
+    }
+    .invoice-box h4 { font-size: 18px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; }
+    .quiz-opt {
+      width: 100%; text-align: left; background: rgba(30,41,59,0.85); color: #f8fafc;
+      border: 1.5px solid var(--card-border); border-radius: 12px; padding: 13px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .quiz-opt:hover { border-color: #38bdf8; background: rgba(56,189,248,0.14); }
+    .prog-bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width 0.25s; }
+    canvas#resultCanvas { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--card-border); margin: 10px 0; }
+    /* Demo 3 LP styles */
+    .lp-shell {
+      background: linear-gradient(160deg, #1c1917, #292524);
+      border: 1px solid rgba(251,191,36,0.35);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .lp-hero {
+      padding: 26px 20px;
+      background: radial-gradient(circle at 85% 20%, rgba(245,158,11,0.35), transparent 55%), linear-gradient(135deg, #292524, #1c1917);
+    }
+    .lp-hero h2 { font-size: 24px; line-height: 1.25; color: #fef3c7; margin: 8px 0; }
+    .lp-body { padding: 18px 20px; }
+    .lp-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    @media (max-width: 560px) { .lp-features { grid-template-columns: 1fr; } }
+    .lp-feat { background: rgba(12,10,9,0.55); border: 1px solid rgba(251,191,36,0.22); border-radius: 12px; padding: 12px; font-size: 13px; }
+    details.faq { background: rgba(12,10,9,0.45); border: 1px solid rgba(251,191,36,0.2); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+    details.faq summary { font-weight: 800; cursor: pointer; color: #fde68a; }
+    footer.note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .wrap > *:not(#panel-pwa), #panel-pwa > *:not(#invoice-card) { display: none !important; }
+      #invoice-card .no-print { display: none !important; }
+      #invoice-card { border: none !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="badge">ポートフォリオ実機デモ（維持費なし静的PWA構成）</span>
+      <h1>スマホで実際に触れる Webアプリ・LP 制作デモ集</h1>
+      <p>以下の3つのタブを切り替えて、実際の操作感・計算・画像生成・レスポンシブ表示をそのままお試しいただけます（データは端末ブラウザ内のみに保存され、外部送信されません）。</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="pwa">① 案件＆売上<br>管理PWA</button>
+      <button class="tab-btn" data-tab="quiz">② 5問診断＆<br>結果画像生成</button>
+      <button class="tab-btn" data-tab="lp">③ スマホLP＆<br>料金試算</button>
+    </nav>
+
+    <!-- DEMO 1: Personal Task & Sales PWA -->
+    <section id="panel-pwa" class="panel active">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 style="margin:0;">① 個人用 案件・タスク＆手数料売上管理PWA</h2>
+          <button class="btn btn-ghost btn-sm" id="resetPwaBtn">サンプルに戻す</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">進行中案件</div><div class="v" style="color:#38bdf8;" id="kpiActive">0件</div></div>
+          <div class="kpi"><div class="k">今月の手取り売上</div><div class="v" style="color:#4ade80;" id="kpiNet">¥0</div></div>
+          <div class="kpi"><div class="k">支出（出金手数料等）</div><div class="v" style="color:#f87171;" id="kpiExp">¥0</div></div>
+        </div>
+
+        <h3>＋ 新規案件を登録（手数料自動計算＆タスクひな形）</h3>
+        <div class="form-grid">
+          <label class="field">案件名（例：〇〇様 イラスト制作）
+            <input id="fTitle" type="text" placeholder="△△様 YouTube編集" />
+          </label>
+          <label class="field">受注金額（円）
+            <input id="fGross" type="number" value="5000" min="0" step="100" />
+          </label>
+          <label class="field">利用サイト（手数料を自動差し引き）
+            <select id="fSite">
+              <option value="coconala">ココナラ（22.0%）</option>
+              <option value="siteA68">Aサイト（6.8%）</option>
+              <option value="siteA98">Aサイト（9.8%）</option>
+              <option value="siteB">Bサイト（5.6%＋45円）</option>
+              <option value="siteC">Cサイト（4.4%）</option>
+              <option value="siteD">Dサイト（13.2%）</option>
+            </select>
+          </label>
+          <label class="field">タスクパターン
+            <select id="fPattern">
+              <option value="ラフ,確認,納品">パターンA：ラフ / 確認 / 納品</option>
+              <option value="ラフ,修正,確認,納品">パターンB：ラフ / 修正 / 確認 / 納品</option>
+              <option value="構成,初稿,修正1,修正2,納品">パターンC：構成 / 初稿 / 修正×2 / 納品</option>
+            </select>
+          </label>
+          <label class="field">締切日
+            <input id="fDue" type="date" />
+          </label>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn btn-primary" style="width:100%;" id="addJobBtn">案件を追加する</button>
+          </div>
+        </div>
+        <div id="feePreview" style="font-size:12.5px;color:#fde047;margin-top:8px;font-weight:700;"></div>
+      </div>
+
+      <div class="card">
+        <h2>締切順の進行中タスク（タップで完了切替）</h2>
+        <div id="jobList"></div>
+      </div>
+
+      <div class="card">
+        <h2>サイト別収支＆支出メモ</h2>
+        <div id="siteSummary" style="font-size:13.5px;margin-bottom:10px;"></div>
+        <div class="row-between">
+          <input id="expName" type="text" placeholder="支出内容（例：振込手数料）" style="flex:1;min-width:140px;" />
+          <input id="expAmt" type="number" value="160" style="width:100px;" />
+          <button class="btn btn-ghost btn-sm" id="addExpBtn">支出を追加</button>
+        </div>
+      </div>
+
+      <div class="card" id="invoice-card">
+        <div class="row-between no-print">
+          <h2 style="margin:0;">見積書・請求書ワンタップ作成（今日の日付自動入力）</h2>
+          <button class="btn btn-green btn-sm" onclick="window.print()">PDF保存 / 印刷</button>
+        </div>
+        <div class="form-grid no-print" style="margin-top:8px;">
+          <label class="field">帳票タイプ
+            <select id="docType"><option>御請求書</option><option>御見積書</option><option>業務同意書</option></select>
+          </label>
+          <label class="field">宛先
+            <input id="docClient" type="text" value="〇〇様" />
+          </label>
+          <label class="field">品目
+            <input id="docItem" type="text" value="動画編集・テロップ制作一式" />
+          </label>
+          <label class="field">金額（円）
+            <input id="docPrice" type="number" value="5000" />
+          </label>
+        </div>
+        <div class="invoice-box" id="invoicePreview"></div>
+      </div>
+    </section>
+
+    <!-- DEMO 2: 5-Question Diagnostic Web App + Canvas Card -->
+    <section id="panel-quiz" class="panel">
+      <div class="card">
+        <h2>② 5問診断Webアプリ＋結果カード自動生成デモ</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">質問に答えるだけでタイプ判定＆シェア用の結果画像をブラウザ内でリアルタイム生成します（外部サーバー不要）。</p>
+        <div id="quizBody"></div>
+      </div>
+    </section>
+
+    <!-- DEMO 3: Responsive Mobile LP + Price Estimator -->
+    <section id="panel-lp" class="panel">
+      <div class="lp-shell">
+        <div class="lp-hero">
+          <span class="badge" style="background:rgba(251,191,36,0.2);border-color:rgba(251,191,36,0.6);color:#fde68a;">※ポートフォリオ用の架空店舗LPデモ</span>
+          <h2>焙煎24時間以内の香り。<br>毎日の一杯を「ご褒美」に。</h2>
+          <p style="font-size:13.5px;color:#e7e5e4;">スマホで見やすく迷わない導線設計＋リアルタイム見積り体験を組み込んだ1ページLPの制作サンプルです。</p>
+        </div>
+        <div class="lp-body">
+          <div class="lp-features">
+            <div class="lp-feat"><strong style="color:#fde68a;">01. 注文後に焙煎</strong><br>発送直前に小ロット焙煎。鮮度抜群の香りをお届け。</div>
+            <div class="lp-feat"><strong style="color:#fde68a;">02. 挽き方を細かく指定</strong><br>豆のまま・ハンドドリップ・エスプレッソまで対応。</div>
+            <div class="lp-feat"><strong style="color:#fde68a;">03. ポスト投函で手軽</strong><br>忙しい平日でも受け取り不要。送料無料でお届け。</div>
+          </div>
+
+          <div class="card" style="background:rgba(12,10,9,0.6);border-color:rgba(251,191,36,0.3);">
+            <h2 style="color:#fef3c7;">リアルタイム料金シミュレーター（体験用）</h2>
+            <div class="form-grid">
+              <label class="field">パック容量
+                <select id="lpPack">
+                  <option value="1680">お試し 200g（¥1,680）</option>
+                  <option value="2980" selected>定番 400g（¥2,980）</option>
+                  <option value="5400">たっぷり 800g（¥5,400）</option>
+                </select>
+              </label>
+              <label class="field">お届け頻度
+                <select id="lpFreq">
+                  <option value="1.0">単発購入（通常価格）</option>
+                  <option value="0.9">毎月お届け（10%OFF）</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(251,191,36,0.2);">
+              <span style="font-size:13px;color:#d6d3d1;">シミュレーション合計（税込・送料無料）</span>
+              <span id="lpTotal" style="font-size:24px;font-weight:900;color:#fde047;">¥2,980</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#d97706,#ea580c);" id="lpMockBtn">デモ注文ボタンを押してみる（送信されません）</button>
+            <div id="lpMockMsg" style="font-size:12.5px;color:#86efac;margin-top:8px;display:none;"></div>
+          </div>
+
+          <details class="faq" open>
+            <summary>Q. スマホで見やすいLPや診断アプリもこのクオリティで作れますか？</summary>
+            <p style="margin-top:6px;color:#d6d3d1;">はい！ご希望の業種・カラー・導線に合わせて、スマホ最適化＋維持費なしの静的公開構成でオリジナル制作いたします。</p>
+          </details>
+          <details class="faq">
+            <summary>Q. サーバー維持費や月額費用はかかりますか？</summary>
+            <p style="margin-top:6px;color:#d6d3d1;">静的Webアプリ・PWA・LP構成であれば、無料ホスティングを活用して毎月の維持費なしで運用可能です。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="note">
+      Portfolio Interactive Demo — Built with Vanilla HTML / CSS / JS (Zero Server Cost PWA Architecture)
+    </footer>
+  </div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== DEMO 1: PWA Task & Sales Manager =====
+const FEE_RULES = {
+  coconala: { label: 'ココナラ', calc: g => Math.round(g * 0.22) },
+  siteA68:  { label: 'Aサイト(6.8%)', calc: g => Math.round(g * 0.068) },
+  siteA98:  { label: 'Aサイト(9.8%)', calc: g => Math.round(g * 0.098) },
+  siteB:    { label: 'Bサイト(5.6%+45円)', calc: g => Math.round(g * 0.056) + 45 },
+  siteC:    { label: 'Cサイト(4.4%)', calc: g => Math.round(g * 0.044) },
+  siteD:    { label: 'Dサイト(13.2%)', calc: g => Math.round(g * 0.132) },
+};
+const fmtToday = (offsetDays = 0) => {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return d.toISOString().slice(0, 10);
+};
+const DEFAULT_DATA = {
+  jobs: [
+    { id: 1, title: '佐藤様 YouTube動画編集', gross: 5000, site: 'coconala', due: fmtToday(1), done: false, steps: [{n:'カット',d:true},{n:'テロップ',d:true},{n:'確認',d:false}] },
+    { id: 2, title: '鈴木様 サムネイル2枚', gross: 4000, site: 'siteA68', due: fmtToday(3), done: false, steps: [{n:'ラフ',d:true},{n:'修正',d:false},{n:'納品',d:false}] },
+    { id: 3, title: '高橋様 LPデザイン修正', gross: 12000, site: 'siteC', due: fmtToday(-2), done: true, steps: [{n:'構成',d:true},{n:'実装',d:true},{n:'納品',d:true}] },
+  ],
+  expenses: [{ name: '振込手数料', amount: 160 }]
+};
+const STORE_KEY = 'demo_lab_pwa_v1';
+let pwaState = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || structuredClone(DEFAULT_DATA);
+const savePwa = () => localStorage.setItem(STORE_KEY, JSON.stringify(pwaState));
+
+document.getElementById('fDue').value = fmtToday(2);
+const updateFeePreview = () => {
+  const g = Number(document.getElementById('fGross').value || 0);
+  const s = document.getElementById('fSite').value;
+  const fee = FEE_RULES[s].calc(g);
+  const net = Math.max(0, g - fee);
+  document.getElementById('feePreview').textContent = `手数料自動計算：-${fee.toLocaleString()}円 → 取引完了時の入金額 ¥${net.toLocaleString()}`;
+};
+document.getElementById('fGross').addEventListener('input', updateFeePreview);
+document.getElementById('fSite').addEventListener('change', updateFeePreview);
+updateFeePreview();
+
+function renderPwa() {
+  const activeJobs = pwaState.jobs.filter(j => !j.done).sort((a,b) => a.due.localeCompare(b.due));
+  const doneJobs = pwaState.jobs.filter(j => j.done);
+  const netTotal = doneJobs.reduce((acc, j) => acc + Math.max(0, j.gross - FEE_RULES[j.site].calc(j.gross)), 0);
+  const expTotal = pwaState.expenses.reduce((acc, e) => acc + e.amount, 0);
+  document.getElementById('kpiActive').textContent = `${activeJobs.length}件`;
+  document.getElementById('kpiNet').textContent = `¥${netTotal.toLocaleString()}`;
+  document.getElementById('kpiExp').textContent = `¥${expTotal.toLocaleString()}`;
+
+  const listEl = document.getElementById('jobList');
+  listEl.innerHTML = '';
+  [...activeJobs, ...doneJobs].forEach(job => {
+    const fee = FEE_RULES[job.site].calc(job.gross);
+    const net = Math.max(0, job.gross - fee);
+    const div = document.createElement('div');
+    div.className = 'task-item';
+    div.innerHTML = `
+      <div class="row-between">
+        <div>
+          <strong>${job.title}</strong>
+          <span class="pill-tag ${job.done ? 'done' : 'warn'}">${job.done ? '完了・売上計上済' : '締切 ' + job.due}</span>
+        </div>
+        <div style="font-size:13px;font-weight:800;color:#4ade80;">手取り ¥${net.toLocaleString()} <span style="color:#94a3b8;font-weight:600;">(${FEE_RULES[job.site].label})</span></div>
+      </div>
+      <div class="check-row">
+        ${job.steps.map((st, idx) => `<button class="step-chip ${st.d ? 'checked' : ''}" data-jid="${job.id}" data-sidx="${idx}">${st.d ? '☑' : '☐'} ${st.n}</button>`).join('')}
+        <button class="btn btn-sm ${job.done ? 'btn-ghost' : 'btn-green'}" data-toggle="${job.id}">${job.done ? '進行中へ戻す' : '取引完了して売上加算'}</button>
+      </div>`;
+    listEl.appendChild(div);
+  });
+
+  listEl.querySelectorAll('[data-sidx]').forEach(b => b.addEventListener('click', () => {
+    const j = pwaState.jobs.find(x => x.id === Number(b.dataset.jid));
+    j.steps[Number(b.dataset.sidx)].d = !j.steps[Number(b.dataset.sidx)].d;
+    savePwa(); renderPwa();
+  }));
+  listEl.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+    const j = pwaState.jobs.find(x => x.id === Number(b.dataset.toggle));
+    j.done = !j.done;
+    savePwa(); renderPwa();
+  }));
+
+  const bySite = {};
+  doneJobs.forEach(j => {
+    const lbl = FEE_RULES[j.site].label;
+    bySite[lbl] = (bySite[lbl] || 0) + Math.max(0, j.gross - FEE_RULES[j.site].calc(j.gross));
+  });
+  const siteLines = Object.entries(bySite).map(([k,v]) => `・${k}：<strong>¥${v.toLocaleString()}</strong>`).join('<br>') || '・完了済みの案件はまだありません（上の「取引完了して売上加算」を押してみてください！）';
+  document.getElementById('siteSummary').innerHTML = `${siteLines}<div style="margin-top:6px;color:#fde047;font-weight:800;">純収支（手取り売上 − 支出）：¥${(netTotal - expTotal).toLocaleString()}</div>`;
+}
+
+document.getElementById('addJobBtn').addEventListener('click', () => {
+  const title = document.getElementById('fTitle').value.trim() || '新規サンプル案件';
+  const gross = Math.max(0, Number(document.getElementById('fGross').value || 0));
+  const site = document.getElementById('fSite').value;
+  const due = document.getElementById('fDue').value || fmtToday(3);
+  const steps = document.getElementById('fPattern').value.split(',').map(n => ({ n, d: false }));
+  pwaState.jobs.push({ id: Date.now(), title, gross, site, due, done: false, steps });
+  document.getElementById('fTitle').value = '';
+  savePwa(); renderPwa();
+});
+document.getElementById('addExpBtn').addEventListener('click', () => {
+  const name = document.getElementById('expName').value.trim() || '支出';
+  const amount = Math.max(0, Number(document.getElementById('expAmt').value || 0));
+  pwaState.expenses.push({ name, amount });
+  document.getElementById('expName').value = '';
+  savePwa(); renderPwa();
+});
+document.getElementById('resetPwaBtn').addEventListener('click', () => {
+  pwaState = structuredClone(DEFAULT_DATA);
+  savePwa(); renderPwa();
+});
+renderPwa();
+
+// Invoice preview
+const renderInvoice = () => {
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const docType = document.getElementById('docType').value;
+  const client = document.getElementById('docClient').value || '〇〇様';
+  const item = document.getElementById('docItem').value || '制作費一式';
+  const price = Number(document.getElementById('docPrice').value || 0);
+  document.getElementById('invoicePreview').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <h4>${docType}</h4>
+      <div>発行日：${dateStr}</div>
+    </div>
+    <p style="font-size:15px;font-weight:800;margin:8px 0;">${client}</p>
+    <p>下記の通りご案内申し上げます。</p>
+    <table style="width:100%;border-collapse:collapse;margin:10px 0;">
+      <tr style="background:#f1f5f9;"><th style="text-align:left;padding:6px;border:1px solid #cbd5e1;">内容</th><th style="text-align:right;padding:6px;border:1px solid #cbd5e1;">金額（税込）</th></tr>
+      <tr><td style="padding:8px;border:1px solid #cbd5e1;">${item}</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1;font-weight:800;">¥${price.toLocaleString()}</td></tr>
+    </table>
+    <div style="text-align:right;font-size:16px;font-weight:900;">合計金額：¥${price.toLocaleString()}</div>`;
+};
+['docType','docClient','docItem','docPrice'].forEach(id => document.getElementById(id).addEventListener('input', renderInvoice));
+renderInvoice();
+
+// ===== DEMO 2: 5-Question Diagnostic + Canvas Card =====
+const QUESTIONS = [
+  { q: 'Q1. 今いちばん時間を奪われている作業は？', opts: [['動画のカット・テロップ入れ', 'video'], ['日々のExcel・データ整理や集計', 'auto'], ['商品やサービスの魅力を伝えるページ作り', 'web'], ['案件やタスク・売上の管理', 'pwa']] },
+  { q: 'Q2. 毎月のツール維持費・サーバー代は？', opts: [['できるだけ維持費なし（買い切り）がいい', 'pwa'], ['効果が出るなら多少かかってもOK', 'web'], ['手元のPC内で完結させたい', 'auto'], ['外注して自分の時間を増やしたい', 'video']] },
+  { q: 'Q3. メインで使う端末は？', opts: [['iPhone / Android スマホ中心', 'pwa'], ['Mac / Windows のパソコン作業が多い', 'auto'], ['カメラやスマホで撮った動画をPCで編集', 'video'], ['お客様にスマホで見てもらうページが必要', 'web']] },
+  { q: 'Q4. 理想のゴールに近いのは？', opts: [['ボタン1回で面倒な処理が終わる仕組み', 'auto'], ['視聴回数・クリック率が伸びる動画運用', 'video'], ['お客さんが自分で診断して申し込む仕組み', 'web'], ['自分専用の使いやすい管理アプリを持つ', 'pwa']] },
+  { q: 'Q5. 導入スピードの希望は？', opts: [['まずは小さく試作品を見てから決めたい', 'pwa'], ['すぐ使える1本・1ツールから試したい', 'video'], ['既存作業を段階的に自動化したい', 'auto'], ['しっかり見栄えを整えて公開したい', 'web']] },
+];
+const TYPES = {
+  pwa:   { title: 'スマホ専用PWAカスタム型', color: '#38bdf8', desc: '既製品アプリで妥協せず、維持費なしの個人専用Webアプリで毎日の管理を一本化するのが最適です。' },
+  auto:  { title: 'Python＆AI時短自動化型', color: '#4ade80', desc: '繰り返しのCSV集計・文字起こし・一括処理を専用スクリプト化して、毎週数時間を取り戻すのが効果的です。' },
+  video: { title: 'YouTube発信スピード強化型', color: '#fb923c', desc: 'AI粗編集＋熟練仕上げのワークフローで投稿本数とクリック率を同時に引き上げるのが近道です。' },
+  web:   { title: 'スマホ診断＆LP集客強化型', color: '#c084fc', desc: 'スマホで5秒で伝わるLPや体験型診断アプリを導入して、見込み客の反応率を高めるのがおすすめです。' },
+};
+let qIdx = 0;
+let scores = { pwa: 0, auto: 0, video: 0, web: 0 };
+
+function renderQuiz() {
+  const el = document.getElementById('quizBody');
+  if (qIdx < QUESTIONS.length) {
+    const item = QUESTIONS[qIdx];
+    const pct = Math.round((qIdx / QUESTIONS.length) * 100);
+    el.innerHTML = `
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:6px;">STEP ${qIdx+1} / ${QUESTIONS.length}</div>
+      <div style="font-size:17px;font-weight:900;margin-bottom:12px;">${item.q}</div>
+      ${item.opts.map(([txt, key]) => `<button class="quiz-opt" data-key="${key}">${txt}</button>`).join('')}`;
+    el.querySelectorAll('.quiz-opt').forEach(b => b.addEventListener('click', () => {
+      scores[b.dataset.key]++;
+      qIdx++;
+      renderQuiz();
+    }));
+  } else {
+    const winner = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+    const res = TYPES[winner];
+    el.innerHTML = `
+      <div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div>
+      <span class="badge" style="border-color:${res.color};color:${res.color};">診断完了！自動生成された結果カード</span>
+      <canvas id="resultCanvas" width="1200" height="630"></canvas>
+      <div class="row-between">
+        <button class="btn btn-green" id="dlCardBtn">結果カードをPNG保存</button>
+        <button class="btn btn-ghost" id="retryQuizBtn">もう一度診断する</button>
+      </div>`;
+    drawResultCard(res);
+    document.getElementById('dlCardBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `diagnosis_${winner}.png`;
+      a.href = document.getElementById('resultCanvas').toDataURL('image/png');
+      a.click();
+    });
+    document.getElementById('retryQuizBtn').addEventListener('click', () => {
+      qIdx = 0; scores = { pwa: 0, auto: 0, video: 0, web: 0 }; renderQuiz();
+    });
+  }
+}
+
+function drawResultCard(res) {
+  const c = document.getElementById('resultCanvas');
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 1200, 630);
+  g.addColorStop(0, '#090e1a'); g.addColorStop(1, '#1e293b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 630);
+  ctx.strokeStyle = res.color; ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, 1144, 574);
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('DIAGNOSIS RESULT / 診断結果カード（ブラウザ内自動生成）', 72, 110);
+  ctx.fillStyle = res.color; ctx.font = '900 58px sans-serif';
+  ctx.fillText(res.title, 72, 220);
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 30px sans-serif';
+  const words = res.desc;
+  let line = '', y = 310;
+  for (const ch of words) {
+    if (ctx.measureText(line + ch).width > 1040) { ctx.fillText(line, 72, y); line = ch; y += 48; }
+    else line += ch;
+  }
+  if (line) ctx.fillText(line, 72, y);
+  ctx.fillStyle = '#64748b'; ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('※このような結果画像の動的生成＋SNSシェア・LINE導線も実装可能です', 72, 545);
+}
+renderQuiz();
+
+// ===== DEMO 3: LP Simulator =====
+const updateLp = () => {
+  const base = Number(document.getElementById('lpPack').value);
+  const mult = Number(document.getElementById('lpFreq').value);
+  document.getElementById('lpTotal').textContent = `¥${Math.round(base * mult).toLocaleString()}`;
+};
+document.getElementById('lpPack').addEventListener('change', updateLp);
+document.getElementById('lpFreq').addEventListener('change', updateLp);
+document.getElementById('lpMockBtn').addEventListener('click', () => {
+  const m = document.getElementById('lpMockMsg');
+  m.style.display = 'block';
+  m.textContent = `✓ デモ動作OK！選択金額 ${document.getElementById('lpTotal').textContent} で確認画面へ遷移するイメージです（実際の送信・課金は発生しません）。`;
+});
+</script>
+</body>
+</html>
